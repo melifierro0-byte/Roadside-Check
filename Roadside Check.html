@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roadside Check</title>
+
+<!-- Typography -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: #F2F2F2;
+    font-family: 'Ubuntu', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  header { margin-top: 20px; text-align: center; }
+
+  header img { width: 230px; display: block; margin: 0 auto; }
+
+  .game-container {
+    background: #ffffff;
+    width: 90%;
+    max-width: 600px;
+    border-radius: 20px;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+
+  .header-box {
+    background-color: rgba(85, 152, 239, 0.23);
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .header-box h1 {
+    color: #1b2e4a;
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .header-box p { color: #1b2e4a; font-size: 1rem; }
+
+  .chat { background: white; border-radius: 15px; padding: 15px; }
+
+  .msg {
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 10px;
+    color: #1b2e4a;
+    text-align: left;
+  }
+
+  .agent { background:#d6eaff; }
+
+  .user { background:#c4f0c4; text-align:right; }
+
+  button {
+    background-color: #F7B923;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 8px 0;
+    font-weight: 700;
+    transition: background .3s;
+    display: inline-block;
+  }
+
+  button:hover { background:#e67e00; }
+
+  .final {
+    font-weight: bold;
+    background: #fff3cd;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    box-shadow:0 2px 6px rgba(0,0,0,.1);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="https://i.postimg.cc/jjhKsB9K/logo.png" alt="Ruta de la Mente Logo">
+</header>
+
+<div class="game-container">
+  <div class="header-box">
+    <h1>Roadside Check</h1>
+    <p>Conversation simulation between a driver and a traffic officer.</p>
+  </div>
+
+  <div class="chat" id="chat"></div>
+</div>
+
+<script>
+let toneLevel = 0;
+const chat = document.getElementById('chat');
+
+const dialogue = [
+  {
+    agent: "Good afternoon, driver.",
+    options: [
+      { text: "Good afternoon, officer.", next: 1, tone: 0 },
+      { text: "What now?", next: 1, tone: 1 }
+    ]
+  },
+  {
+    agent: "I stopped you because I noticed something in your driving.",
+    options: [
+      { text: "Could you explain what happened?", next: 2, tone: 0 },
+      { text: "Was it really that serious?", next: 2, tone: 1 }
+    ]
+  },
+  {
+    agent: "You were exceeding the speed limit.",
+    options: [
+      { text: "You're right, I got distracted for a moment.", next: 3, tone: 0 },
+      { text: "I was just a bit fast, it's not a big deal.", next: 3, tone: 1 }
+    ]
+  },
+  {
+    agent: "Remember that a rushed decision can cost a life.",
+    options: [
+      { text: "I understand, I will drive more calmly.", next: 4, tone: 0 },
+      { text: "You’re exaggerating, everyone speeds a little.", next: 4, tone: 1 }
+    ]
+  },
+  {
+    agent: "Each driver shapes the kind of society we build on the road.",
+    options: [
+      { text: "You're right, I should think more about others.", next: "end", tone: 0 },
+      { text: "Everyone should be responsible for themselves.", next: "end", tone: 1 }
+    ]
+  }
+];
+
+let step = 0;
+
+function showStep(){
+  // remove any leftover buttons (safety)
+  document.querySelectorAll('button').forEach(b => b.remove());
+
+  const s = dialogue[step];
+  const a = document.createElement('div');
+  a.className = 'msg agent';
+  a.textContent = 'Officer: ' + s.agent;
+  chat.appendChild(a);
+
+  s.options.forEach(o => {
+    const b = document.createElement('button');
+    b.textContent = o.text;
+    b.onclick = () => {
+      reply(o.text);
+      toneLevel += o.tone;
+      step = o.next;
+      // small delay to let reply render before next agent appears
+      setTimeout(() => {
+        if (step === "end") {
+          endConversation();
+        } else {
+          showStep();
+        }
+      }, 300);
+    };
+    chat.appendChild(b);
+  });
+
+  // scroll chat to bottom
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function reply(t){
+  // remove buttons right away
+  document.querySelectorAll('button').forEach(b => b.remove());
+  const u = document.createElement('div');
+  u.className = 'msg user';
+  u.textContent = 'Driver: ' + t;
+  chat.appendChild(u);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function endConversation(){
+  document.querySelectorAll('button').forEach(b => b.remove());
+  const endMsg = document.createElement('div');
+  endMsg.className = 'final';
+
+  if (toneLevel > 2){
+    endMsg.innerHTML =
+      " <strong>The officer sighs and issues a citation:</strong><br><br>" +
+      "“Your attitude shows that you still don’t understand the risks of driving arrogantly.”<br><br>" +
+      " Reflect: The road is not a place to show power but to protect lives — including your own.";
+  } else {
+    endMsg.innerHTML =
+      "<strong>The officer gives a slight smile:</strong><br><br>" +
+      "“Thank you for your respect. Remember that caution is also a form of valuing life.”<br><br>" +
+      "Your responsible attitude leaves a mark on the road.";
+  }
+
+  chat.appendChild(endMsg);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+showStep();
+</script>
+
+</body>
+</html>
+
+
